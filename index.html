@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Skybound • Bloom Runner</title>
+<style>
+@font-face{font-family:Sky;src:url(./assets/lilita-one-latin-400-normal.woff2)}
+@font-face{font-family:Text;src:url(./assets/nunito-latin-400-normal.woff2)}
+*{touch-action:none;user-select:none;box-sizing:border-box}
+body{margin:0;background:#11243e;overflow:hidden;color:white;font:18px Sky, sans-serif}
+canvas{display:block;width:100vw;height:100dvh}
+#panel{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;background:#11224766}
+#panel.home{background:none;align-content:start;padding-top:8vh}
+#panel[hidden],#pad[hidden]{display:none}
+h1,h2,p{margin:0}h1{font-size:min(17vw,24vh);line-height:1;color:#fffbe0;letter-spacing:-.04em;-webkit-text-stroke:.035em #193458;text-shadow:0 .055em #18304e,0 .09em #18304e44;transform:rotate(-3deg)}
+h2{font-size:min(9vw,10vh);text-shadow:0 4px #142949}
+p{font: bold min(4vw,4.6vh) Text;margin:1.5vh}
+.tag{letter-spacing:.22em;color:#173256;font: min(5vw,5vh) Sky;margin:2vh 0 4vh}
+button{cursor:pointer;border:3px solid #193458;border-radius:22px;background:#fffcec;color:#173256;font:inherit;box-shadow:0 4px #193458;padding:9px 18px;margin:5px;min-height:44px}
+button:active,.held{transform:translateY(4px);box-shadow:none}
+.primary{background:#ffca46;min-width:170px;font-size:24px}
+button:disabled{opacity:.65}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);width:min(96vw,580px)}
+.grid button{padding:5px;margin:4px;font-size:20px;border-radius:14px}
+small{display:block;font: bold 12px Text}
+#sound,#pause{position:absolute;top:max(10px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));padding:7px 13px}
+#pad{position:absolute;bottom:max(16px,env(safe-area-inset-bottom));left:4%;right:4%;display:flex;gap:1vw}
+#pad button{width:clamp(56px,10vw,86px);height:clamp(56px,10vw,86px);padding:0;font-size:30px;opacity:.87;border-radius:50%}
+#pad #dash{margin-left:auto;font-size:17px}
+#jump{background:#ffca46}
+@media(orientation:portrait){#panel.home{padding-top:18vh}.grid{grid-template-columns:repeat(2,1fr)}#pad{bottom:8vh}}
+@media(max-height:420px){#panel.home{padding-top:4vh}button{padding:5px 14px}.tag{margin:2vh 0}}
+
+#panel:not(.home){background:#091831b8}
+#panel p{max-width:94vw}
+#panel.won h2{color:#ffd765}
+#sound{font-size:16px}
+#pad button{border:2px solid #fff9;box-shadow:0 3px #14294988;background:#142949bb;color:white;opacity:1}
+#pad #jump{color:#193458;background:#ffcd45}
+#pad .held{filter:brightness(1.4)}
+#pad #dash{background:#733ea9}
+#pad #dash[hidden]{display:block;visibility:hidden}
+#pad #dash.ready{background:#6243c6;box-shadow:0 0 0 3px #b5fff2}
+#panel .grid button{font-size:16px}
+#panel .grid small{white-space:nowrap}
+#panel .grid{width:min(96vw,700px)}
+#panel .grid button:disabled{background:#a7bcd1;opacity:.86}
+#panel .grid button:first-child{background:#fffcec}
+#panel .grid button small:first-child{color:#784413}
+#panel.home .tag{color:#12345b}
+#panel .detail{display:block;margin-top:6px;font-size:.85em;color:#aaf6ea}
+#panel button{touch-action:manipulation}
+@media(max-height:380px){#panel.home{padding-top:6vh}h1{font-size:20vh}#sound{top:1px;right:1px;padding:4px 9px;font-size:14px}.grid button{min-height:36px}#panel .grid small{font-size:10px}#panel p{margin:1vh}#pad{bottom:6px}}
+@media(orientation:portrait){#panel .grid{width:min(86vw,390px)}#panel.home .tag{margin-bottom:3vh}}
+
+@media(max-height:450px){#pad button{width:17vh;height:17vh;min-height:44px;min-width:44px}#pad{bottom:2vh}}
+@media(max-height:640px) and (orientation:portrait){#panel .grid button{padding:2px;margin:2px}#panel .grid small{display:inline-block;margin:0 3px}}
+#panel.guide p{line-height:1.5}
+</style>
+<audio id="music" loop preload="auto" src="./assets/Skyride.mp3"></audio><canvas></canvas><div id="panel"></div>
+<button id="sound">Sound on</button><button id="pause" hidden>Ⅱ</button>
+<div id="pad" hidden><button id="left">◀</button><button id="right">▶</button><button id="dash">Dash</button><button id="jump">↑</button></div>
+<script src="./game.js"></script></html>

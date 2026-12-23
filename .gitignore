@@ -1,0 +1,12 @@
+node_modules/
+dist/
+Skybound.html
+Skyride.dat
+*.wav
+levels.png
+stage.png
+preview.png
+.env*
+*.log
+.DS_Store
+Thumbs.db
