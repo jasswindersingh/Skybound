@@ -23,3 +23,7 @@ Run `npm run build` and upload only `dist/index.html` to an HTTPS static host. I
 ## Development
 
 Use npm ci after copying the source to another PC. npm run build produces Vellunori.html and the dist folder for static hosting. npm test uses installed Microsoft Edge and Playwright against the single file after automatically rebuilding. The test plays level one and simulates later exits and boss hits. It also checks music playback and pausing, flower jumps, checkpoint respawn and dash cooldown, and writes preview.png, stage.png and levels.png.
+
+## Player registration
+
+The GitHub Pages edition requires registration before starting a level. See [Google Sheets setup](google/README.md). Without an endpoint the page displays a coming-soon notice. Offline builds remain independent.

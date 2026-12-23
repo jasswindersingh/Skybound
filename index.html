@@ -56,6 +56,14 @@ small{display:block;font: bold 12px Text}
 @media(max-height:450px){#pad button{width:17vh;height:17vh;min-height:44px;min-width:44px}#pad{bottom:2vh}}
 @media(max-height:640px) and (orientation:portrait){#panel .grid button{padding:2px;margin:2px}#panel .grid small{display:inline-block;margin:0 3px}}
 #panel.guide p{line-height:1.5}
+#registration{background:#132f50;color:white;border:2px solid #83e7de;border-radius:24px;text-align:center;width:min(94vw,425px);max-height:92dvh;overflow:auto;padding:18px}
+#registration,#registration *{touch-action:auto}
+#registration::backdrop{background:#07142ac9}
+#registration h2{font-size:30px;color:#ffdc81}
+#registration p,#registration label,#registration [role=alert]{font:16px Text;display:block;margin:8px 0}
+#registration label{text-align:left}
+#registration input:not([type=checkbox]):not([hidden]){display:block;width:100%;font:16px Text;padding:9px;border-radius:10px;border:0;user-select:text}
+#registration [role=alert]{color:#ffe197}
 </style>
 <audio id="music" loop preload="auto" src="./assets/Skyride.mp3"></audio><canvas></canvas><div id="panel"></div>
 <button id="sound">Sound on</button><button id="pause" hidden>Ⅱ</button>

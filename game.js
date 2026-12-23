@@ -94,6 +94,7 @@ $('sound').onclick=()=>{
 function pauseGame(){if(mode=='play')screen('paused',names[L],tips[L],[['Resume',()=>screen('play')],['Retry',()=>start(L)],['Levels',map]])}
 $('pause').onclick=pauseGame;onblur=pauseGame
 function start(i){
+ if(typeof registerPlayer==='function'&&!registered)return registerPlayer(i)
  started=false;noticeEnd=0;L=i;time=gems=keys=cam=0;life=3;shots=[];fx=[];boss=null
  let x=0
  tiles=routes[i].split(' ').map((s,j)=>{
@@ -138,6 +139,7 @@ for(const b of $('pad').children){
 }
 const controls={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'jump',KeyW:'jump',ArrowUp:'jump',ShiftLeft:'dash',KeyK:'dash'}
 onkeydown=e=>{
+ if(document.querySelector('#registration'))return
  if(e.repeat||mode=='settings')return
  if(controls[e.code]){e.preventDefault();unlock();press(controls[e.code])}
  if(e.code=='KeyP')mode=='paused'?screen('play'):pauseGame()
