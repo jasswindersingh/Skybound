@@ -14,7 +14,20 @@ const routes=[
 '0 55b 225r 120m 75k 50c 100l 145a 65f 50:140 100e 0',
 '0']
 let save={open:1,stars:[],best:[],mute:false}
-try{Object.assign(save,JSON.parse(localStorage.skybloom))}catch{}
+// Keep existing progress, but never render unvalidated storage values.
+try{
+ const raw=JSON.parse(localStorage.skybloom)
+ if(raw && typeof raw==='object'){
+  if(Number.isInteger(raw.open)&&raw.open>=1&&raw.open<=names.length)save.open=raw.open
+  save.mute=raw.mute===true
+  save.musicOff=raw.musicOff===true
+  for(let i=0;i<names.length;i++){
+   const stars=raw.stars?.[i],best=raw.best?.[i]
+   if(Number.isInteger(stars)&&stars>=0&&stars<=3)save.stars[i]=stars
+   if(Number.isFinite(best)&&best>0)save.best[i]=best
+  }
+ }
+}catch{}
 function persist(){try{localStorage.skybloom=JSON.stringify(save)}catch{}}
 const music=$('music')
 let audio,started=false,notice='',noticeEnd=0,active=false
@@ -22,6 +35,7 @@ const total=()=>save.stars.reduce((n,v)=>n+(v||0),0)
 const scarves=['#fc3852','#7552e7','#0fbba3','#ffbe19']
 const scarf=()=>scarves[+(total()>=5)+(total()>=15)+(total()>=25)]
 function updateMusic(){
+ if(!music)return
  music.volume=mode=='play'?.6:.32
  if(!active||save.musicOff||document.hidden||mode=='paused')music.pause()
  else if(music.paused)music.play().catch(()=>{})
@@ -53,7 +67,7 @@ function screen(state,title='',info='',buttons=[]){
  $('pad').hidden=state!='play';panel.hidden=state=='play';$('pause').hidden=state!='play'
  $('sound').hidden=!['home','paused'].includes(state);$('sound').textContent='Options'
  panel.className=state
- panel.innerHTML=state=='home'?'<h1>SKYBOUND</h1><p class="tag">✦ BLOOM RUNNER ✦</p>':state=='play'?'':'<h2>'+title+'</h2><p>'+info+'</p>'
+ panel.innerHTML=state=='home'?'<h1>VELLUNORI</h1><p class="tag">✦ THE FLOWER TRAIL ✦</p>':state=='play'?'':'<h2>'+title+'</h2><p>'+info+'</p>'
  const row=document.createElement('div');panel.append(row)
  if(state=='map')row.className='grid'
  buttons.forEach(([label,action],i)=>{
@@ -68,8 +82,9 @@ function map(){screen('map','Sky islands',total()+' / 30 ★ • New scarf color
 $('sound').onclick=()=>{
  const back=mode
  function settings(){
- screen('settings','Options','Skyride • Original soundtrack',[
- ['Music '+(save.musicOff?'off':'on'),()=>{save.musicOff=!save.musicOff;persist();settings()}],
+ screen('settings','Options',music?'Skyride - AI-generated music':'Sound and controls',[
+ ...(music?[
+ ['Music '+(save.musicOff?'off':'on'),()=>{save.musicOff=!save.musicOff;persist();settings()}]]:[]),
  ['Effects '+(save.mute?'off':'on'),()=>{save.mute=!save.mute;persist();settings();note(660)}],
  ['How to play',()=>screen('guide','How to play','Hold ◀ or ▶ to run. Tap ↑ to jump.<br>Jump again from level 2 to grow a flower.<br>Land on it and jump before it fades.<br>Dash from level 4. Stomp enemies from above.<span class="detail">Keyboard • A / D, Space, K, P, R</span>',[['Back',settings]])],
  ['Done',()=>{if(back=='paused'){mode='play';pauseGame()}else home()}]])

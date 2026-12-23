@@ -1,6 +1,7 @@
 node_modules/
 dist/
 Skybound.html
+Vellunori.html
 Skyride.dat
 *.wav
 levels.png
@@ -10,3 +11,4 @@ preview.png
 *.log
 .DS_Store
 Thumbs.db
+.previous-local-build/

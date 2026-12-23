@@ -1,4 +1,4 @@
-﻿# Skybound • Bloom Runner
+# Vellunori
 
 A mobile-friendly HTML5 platformer with ten stages, temporary flower platforms and a three-phase boss.
 
@@ -6,7 +6,7 @@ A mobile-friendly HTML5 platformer with ten stages, temporary flower platforms a
 
 ## Play
 
-Open index.html in a browser, or run **node build.cjs** and open Skybound.html for an offline copy. For phone testing on the same trusted Wi-Fi, run npm run dev on the PC and open the Network URL printed by Vite on the phone. Landscape gives the longest view ahead.
+Open index.html in a browser, or run **node build.cjs** and open Vellunori.html for an offline copy. Run `npm run dev` for a localhost preview of the public edition. Landscape gives the longest view ahead.
 
 ## Controls and goals
 
@@ -14,8 +14,12 @@ Use the arrows to move and the yellow button to jump. From stage 2, jump again i
 
 ## Artwork and audio
 
-The game uses Canvas 2D and Web Audio. Canvas draws the artwork. Sound generated the original 32-second instrumental Skyride, embedded as MP3. Music starts after interaction. Options lets you toggle music and effects separately and view the controls. The timer starts on first movement, jump or dash. Scarf colors change automatically at 5, 15 and 25 stars. The downloaded Lilita One and Nunito fonts have licenses in assets. Edit routes in game.js to tune stages. Each number is elevation, a suffix selects a mechanic and a colon adds gap width.
+The game uses Canvas 2D and Web Audio. Canvas draws the artwork. The local edition includes the 32-second AI-generated instrumental Skyride. The public edition uses only gameplay effects. Music starts after interaction. Options lets you toggle music and effects separately and view the controls. The timer starts on first movement, jump or dash. Scarf colors change automatically at 5, 15 and 25 stars. The downloaded Lilita One and Nunito fonts have licenses in assets. Edit routes in game.js to tune stages. Each number is elevation, a suffix selects a mechanic and a colon adds gap width.
+
+## Publishing
+
+Run `npm run build` and upload only `dist/index.html` to an HTTPS static host. It embeds the game, both fonts and their license notices. Do not serve the repository root. Rebuild after any code edits so the script hash matches. Saves remain on the same origin and browser. Moving domains or changing from a local file to a website starts a separate save.
 
 ## Development
 
-Use npm ci after copying the source to another PC. npm run build produces Skybound.html and the dist folder for static hosting. npm test uses installed Microsoft Edge and Playwright against the single file after automatically rebuilding. The test plays level one and simulates later exits and boss hits. It also checks music playback and pausing, flower jumps, checkpoint respawn and dash cooldown, and writes preview.png, stage.png and levels.png.
+Use npm ci after copying the source to another PC. npm run build produces Vellunori.html and the dist folder for static hosting. npm test uses installed Microsoft Edge and Playwright against the single file after automatically rebuilding. The test plays level one and simulates later exits and boss hits. It also checks music playback and pausing, flower jumps, checkpoint respawn and dash cooldown, and writes preview.png, stage.png and levels.png.

@@ -1,9 +1,25 @@
-const fs=require('node:fs')
+const fs = require('node:fs')
+const { createHash } = require('node:crypto')
+const read = path => fs.readFileSync(path,'utf8').replace(/\r\n?/g,'\n')
+const encode = path => fs.readFileSync(path).toString('base64')
+const script = read('game.js')
+const hash = createHash('sha256').update(script).digest('base64')
+let page = read('index.html')
+  .replace("script-src 'self'", "script-src 'sha256-" + hash + "'")
+  .replace('<script src="./game.js"></script>', () => '<script>'+script+'</script>')
+  .replace(/\.\/assets\/[\w-]+\.woff2/g, path => 'data:font/woff2;base64,'+encode(path))
+  .replace("font-src 'self' data:", "font-src data:")
+for (const name of ['lilita-one','nunito']) {
+  page += '\n<!-- '+read('assets/'+name+'-LICENSE.txt')+' -->'
+}
+const release = page.replace(/<audio id="music"[^>]*><\/audio>/,'')
+  .replace("media-src 'self' data:", "media-src 'none'")
+if (release.includes('<audio') || release.includes('./assets/')) throw Error('Unexpected external asset')
 fs.mkdirSync('dist',{recursive:true})
-for(const f of ['index.html','game.js','assets'])fs.cpSync(f,'dist/'+f,{recursive:true})
-let html=fs.readFileSync('index.html','utf8')
-html=html.replace(/\.\/assets\/[\w-]+\.woff2/g,f=>'data:font/woff2;base64,'+fs.readFileSync(f).toString('base64'))
-html=html.replace('./assets/Skyride.mp3','data:audio/mpeg;base64,'+fs.readFileSync('assets/Skyride.mp3').toString('base64'))
-html=html.replace('<script src="./game.js"></script>',()=>'<script>'+fs.readFileSync('game.js','utf8')+'</script>')
-for(const f of fs.readdirSync('assets').filter(f=>f.endsWith('.txt')))html+='\n<!-- '+fs.readFileSync('assets/'+f,'utf8')+' -->'
-fs.writeFileSync('Skybound.html',html)
+const extras = fs.readdirSync('dist').filter(name => name !== 'index.html')
+if (extras.length) throw Error('Move stale files outside dist before publishing: '+extras.join(', '))
+fs.writeFileSync('dist/index.html',release)
+const offline = page.replace('./assets/Skyride.mp3','data:audio/mpeg;base64,'+encode('assets/Skyride.mp3'))
+fs.writeFileSync('Vellunori.html',offline)
+// Refresh the old local entry point without changing its file-based save location.
+if(fs.existsSync('Skybound.html')) fs.writeFileSync('Skybound.html',offline)

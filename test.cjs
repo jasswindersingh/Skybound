@@ -5,7 +5,7 @@ try{
 const p=await b.newPage({viewport:{width:844,height:390},hasTouch:true})
 const errors=[]
 p.on('pageerror',e=>errors.push(e.message))
-await p.goto(require('url').pathToFileURL(require('path').resolve('Skybound.html')).href)
+await p.goto(require('url').pathToFileURL(require('path').resolve('Vellunori.html')).href)
 await p.waitForTimeout(350)
 await p.screenshot({path:'preview.png'})
 await p.tap('.primary',{timeout:2000})
@@ -65,6 +65,23 @@ return results
 }))
 await p.reload()
 assert.equal(await p.evaluate(()=>save.open),10)
+const release=require('url').pathToFileURL(require('path').resolve('dist/index.html')).href
+const requests=[]
+p.on('request',r=>{if(!r.url().startsWith('data:'))requests.push(r.url())})
+await p.goto(release)
+assert.equal(await p.title(),'Vellunori')
+assert.equal(await p.locator('audio').count(),0)
+await p.evaluate(()=>localStorage.skybloom=JSON.stringify({open:3,stars:[3,'invalid'],best:[4.5,'invalid']}))
+await p.reload()
+assert.deepEqual(await p.evaluate(()=>[save.open,total(),save.best[0]]),[3,3,4.5])
+await p.tap('#sound',{timeout:3000})
+assert.equal(await p.getByText(/^Music /).count(),0)
+await p.getByText('Done',{exact:true}).tap()
+await p.tap('.primary')
+await p.tap('#jump')
+await p.waitForTimeout(120)
+assert(await p.evaluate(()=>L===2&&hero.y<410))
+assert(requests.every(url=>url===release))
 assert.deepEqual(errors,[])
 }finally{await b.close()}
 })()
