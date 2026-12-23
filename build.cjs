@@ -12,14 +12,7 @@ let page = read('index.html')
 for (const name of ['lilita-one','nunito']) {
   page += '\n<!-- '+read('assets/'+name+'-LICENSE.txt')+' -->'
 }
-const endpoint = process.env.VELLUNORI_SIGNUP_URL || ''
-if(endpoint && !/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(endpoint))throw Error('Invalid Apps Script URL')
-const gate = read('registration.js').replace('__REGISTRATION_URL__',endpoint)
-const webScript = gate+'\n'+script
-const webHash = createHash('sha256').update(webScript).digest('base64')
-const release = page.replace(script,()=>webScript).replace(hash,webHash)
-  .replace("default-src 'none';",endpoint?"default-src 'none'; connect-src https://script.google.com https://script.googleusercontent.com;":"default-src 'none';")
-  .replace(/<audio id="music"[^>]*><\/audio>/,'')
+const release = page.replace(/<audio id="music"[^>]*><\/audio>/,'')
   .replace("media-src 'self' data:", "media-src 'none'")
 if (release.includes('<audio') || release.includes('./assets/')) throw Error('Unexpected external asset')
 fs.mkdirSync('dist',{recursive:true})

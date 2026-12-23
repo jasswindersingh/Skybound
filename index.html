@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; font-src 'self' data:; media-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://countapi.mileshilliard.com; script-src 'self'; style-src 'unsafe-inline'; font-src 'self' data:; media-src 'self' data:; base-uri 'none'; form-action 'none'">
 <title>Vellunori</title>
 <style>
 @font-face{font-family:Sky;src:url(./assets/lilita-one-latin-400-normal.woff2)}
@@ -56,16 +56,16 @@ small{display:block;font: bold 12px Text}
 @media(max-height:450px){#pad button{width:17vh;height:17vh;min-height:44px;min-width:44px}#pad{bottom:2vh}}
 @media(max-height:640px) and (orientation:portrait){#panel .grid button{padding:2px;margin:2px}#panel .grid small{display:inline-block;margin:0 3px}}
 #panel.guide p{line-height:1.5}
-#registration{background:#132f50;color:white;border:2px solid #83e7de;border-radius:24px;text-align:center;width:min(94vw,425px);max-height:92dvh;overflow:auto;padding:18px}
-#registration,#registration *{touch-action:auto}
-#registration::backdrop{background:#07142ac9}
-#registration h2{font-size:30px;color:#ffdc81}
-#registration p,#registration label,#registration [role=alert]{font:16px Text;display:block;margin:8px 0}
-#registration label{text-align:left}
-#registration input:not([type=checkbox]):not([hidden]){display:block;width:100%;font:16px Text;padding:9px;border-radius:10px;border:0;user-select:text}
-#registration [role=alert]{color:#ffe197}
+#plays{position:absolute;top:max(20px,env(safe-area-inset-top));right:calc(max(12px,env(safe-area-inset-right)) + 110px);pointer-events:none;background:#193458;color:#ffdf81;padding:6px 12px;border-radius:18px;font-size:16px}
+#pause:not([hidden])~#plays{right:calc(max(12px,env(safe-area-inset-right)) + 64px)}
+@media(max-width:540px),(max-height:460px){
+ #plays,#pause:not([hidden])~#plays{top:max(68px,calc(env(safe-area-inset-top) + 60px));right:max(12px,env(safe-area-inset-right));font-size:14px;padding:5px 9px}
+ #panel.home~#plays{top:max(16px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right))}
+ #panel.home~#sound{left:max(12px,env(safe-area-inset-left));right:auto}
+}
 </style>
 <audio id="music" loop preload="auto" src="./assets/Skyride.mp3"></audio><canvas></canvas><div id="panel"></div>
 <button id="sound">Sound on</button><button id="pause" hidden>Ⅱ</button>
+<output id="plays" hidden>Plays &ndash;</output>
 <div id="pad" hidden><button id="left">◀</button><button id="right">▶</button><button id="dash">Dash</button><button id="jump">↑</button></div>
 <script src="./game.js"></script></html>

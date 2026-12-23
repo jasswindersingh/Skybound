@@ -24,6 +24,6 @@ Run `npm run build` and upload only `dist/index.html` to an HTTPS static host. I
 
 Use npm ci after copying the source to another PC. npm run build produces Vellunori.html and the dist folder for static hosting. npm test uses installed Microsoft Edge and Playwright against the single file after automatically rebuilding. The test plays level one and simulates later exits and boss hits. It also checks music playback and pausing, flower jumps, checkpoint respawn and dash cooldown, and writes preview.png, stage.png and levels.png.
 
-## Player registration
+## Shared plays
 
-The GitHub Pages edition requires registration before starting a level. See [Google Sheets setup](google/README.md). Without an endpoint the page displays a coming-soon notice. Offline builds remain independent.
+HTTPS games read a public CountAPI total on load, when returning to the tab and once per visible minute. The first gameplay input after Play, Continue or selecting a level adds one. Level transitions and retries do not add plays. Offline copies do not contact the service. No registration is required. The counter provider receives normal network metadata such as IP address, with no player details or credentials sent by the game. The public count is approximate and cannot verify unique players. Play continues if it is unavailable.

@@ -76,9 +76,33 @@ function screen(state,title='',info='',buttons=[]){
  ;(state=='map'&&i==10?panel:row).append(b)
  })
 }
-function home(){screen('home','','',[[save.open==1?'▶  Play':'▶  Continue',()=>start(save.open-1)],['Levels',map]])}
+// One play per run selected from Home or Levels. Never block input on the network.
+const plays=$('plays')
+let countNextRun=false, lastTotal=-1
+async function updatePlays(action='get'){
+ if(location.protocol!=='https:')return
+ plays.hidden=false
+ const controller=new AbortController()
+ const timer=setTimeout(()=>controller.abort(),6500)
+ try{
+  const response=await fetch('https://countapi.mileshilliard.com/api/v1/'+action+'/vellunori_jasswindersingh_plays_01',
+   {credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:controller.signal})
+  const data=await response.json()
+  const n=response.status===404&&action==='get'&&data.error==='Key not found'?0:
+   response.ok?Number(data.value):NaN
+  if(Number.isSafeInteger(n)&&n>=0&&n>=lastTotal){
+   lastTotal=n
+   plays.textContent='Plays '+n.toLocaleString()
+  }
+ }catch{}finally{clearTimeout(timer)}
+}
+updatePlays()
+setInterval(()=>{if(!document.hidden)updatePlays()},60000)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)updatePlays()})
+function chooseRun(i){countNextRun=true;start(i)}
+function home(){screen('home','','',[[save.open==1?'▶  Play':'▶  Continue',()=>chooseRun(save.open-1)],['Levels',map]])}
 function map(){screen('map','Sky islands',total()+' / 30 ★ • New scarf colors at 5, 15 and 25 stars',[
- ...names.map((n,i)=>[i>=save.open?(i+1)+' 🔒':(i+1)+'<small>'+n+'</small><small>'+'★'.repeat(save.stars[i]||0)+'☆'.repeat(3-(save.stars[i]||0))+'</small><small>'+(save.best[i]?save.best[i].toFixed(1)+'s':'Unplayed')+'</small>',i<save.open?()=>start(i):null]),['Back',home]])}
+ ...names.map((n,i)=>[i>=save.open?(i+1)+' 🔒':(i+1)+'<small>'+n+'</small><small>'+'★'.repeat(save.stars[i]||0)+'☆'.repeat(3-(save.stars[i]||0))+'</small><small>'+(save.best[i]?save.best[i].toFixed(1)+'s':'Unplayed')+'</small>',i<save.open?()=>chooseRun(i):null]),['Back',home]])}
 $('sound').onclick=()=>{
  const back=mode
  function settings(){
@@ -94,7 +118,6 @@ $('sound').onclick=()=>{
 function pauseGame(){if(mode=='play')screen('paused',names[L],tips[L],[['Resume',()=>screen('play')],['Retry',()=>start(L)],['Levels',map]])}
 $('pause').onclick=pauseGame;onblur=pauseGame
 function start(i){
- if(typeof registerPlayer==='function'&&!registered)return registerPlayer(i)
  started=false;noticeEnd=0;L=i;time=gems=keys=cam=0;life=3;shots=[];fx=[];boss=null
  let x=0
  tiles=routes[i].split(' ').map((s,j)=>{
@@ -129,6 +152,7 @@ function win(){
 function target(){return L==9?18:tiles.length*1.8}
 function press(k){
  if(mode!='play'||(k=='dash'&&L<3))return
+ if(countNextRun){countNextRun=false;updatePlays('hit')}
  started=true;held.add(k)
  if(k=='jump')buffer=.13
  if(k=='dash'&&L>=3&&hero.cool<=0){hero.cool=1.2;hero.dash=.16;hero.v=0;note(180)}
@@ -139,7 +163,6 @@ for(const b of $('pad').children){
 }
 const controls={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'jump',KeyW:'jump',ArrowUp:'jump',ShiftLeft:'dash',KeyK:'dash'}
 onkeydown=e=>{
- if(document.querySelector('#registration'))return
  if(e.repeat||mode=='settings')return
  if(controls[e.code]){e.preventDefault();unlock();press(controls[e.code])}
  if(e.code=='KeyP')mode=='paused'?screen('play'):pauseGame()

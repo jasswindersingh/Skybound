@@ -1,4 +1,4 @@
-﻿const {chromium}=require('playwright'),assert=require('node:assert')
+const {chromium}=require('playwright'),assert=require('node:assert')
 ;(async()=>{
 const b=await chromium.launch({channel:'msedge'})
 try{
@@ -78,33 +78,28 @@ await p.tap('#sound',{timeout:3000})
 assert.equal(await p.getByText(/^Music /).count(),0)
 await p.getByText('Done',{exact:true}).tap()
 await p.tap('.primary')
-await p.waitForSelector('#registration[open]',{timeout:2500})
-assert.equal(await p.evaluate(()=>mode),'home')
+await p.tap('#jump')
+await p.waitForTimeout(120)
+assert(await p.evaluate(()=>L===2&&hero.y<410))
 assert(requests.every(url=>url===release))
-const fs=require('fs'),path=require('path')
-const temp=fs.mkdtempSync(path.join(require('os').tmpdir(),'vellunori-'))
-const endpoint='https://script.google.com/macros/s/mock/exec'
-try{
- for(const f of ['game.js','build.cjs','index.html','registration.js','assets'])fs.cpSync(f,path.join(temp,f),{recursive:true})
- require('child_process').execFileSync(process.execPath,['build.cjs'],{cwd:temp,env:{...process.env,VELLUNORI_SIGNUP_URL:endpoint}})
- let count=0
- await p.route(endpoint,r=>{
-   if(r.request().url()!==endpoint)return r.abort()
-   const payload=JSON.parse(r.request().postData())
-   return r.fulfill({headers:{'Access-Control-Allow-Origin':'*'},json:{ok:++count>1,id:payload.id}})
- })
- await p.goto(require('url').pathToFileURL(path.join(temp,'dist/index.html')).href)
- await p.tap('.primary')
- await p.fill('[name=player]','Test Player')
- await p.fill('[name=email]','player@example.com')
- await p.check('[type=checkbox]')
- await p.tap('#registration .primary')
- await p.getByText(/Registration unconfirmed/).waitFor({timeout:3000})
- assert.equal(await p.evaluate(()=>mode),'home')
- await p.tap('#registration .primary')
- await p.waitForFunction(()=>mode==='play',null,{timeout:3000})
- assert.equal(count,2)
-}finally{fs.rmSync(temp,{recursive:true,force:true})}
+const site='https://example.test/game/'
+let hits=0
+await p.route(site,r=>r.fulfill({path:'dist/index.html',contentType:'text/html; charset=utf-8'}))
+await p.route('https://countapi.mileshilliard.com/**',r=>{
+ if(r.request().url().includes('/hit/'))hits++
+ return r.fulfill({headers:{'Access-Control-Allow-Origin':'*'},json:{value:17+hits}})
+})
+await p.goto(site)
+await p.getByText('Plays 17').waitFor({timeout:3000})
+await p.tap('.primary')
+assert.equal(hits,0)
+await p.tap('#jump')
+await p.getByText('Plays 18').waitFor({timeout:3000})
+await p.keyboard.press('r')
+await p.tap('#jump')
+await p.waitForTimeout(150)
+assert.equal(hits,1)
+assert.equal(await p.evaluate(()=>mode),'play')
 assert.deepEqual(errors,[])
 }finally{await b.close()}
 })()
